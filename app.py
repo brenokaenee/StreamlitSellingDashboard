@@ -2,10 +2,10 @@ import pandas as pd
 import streamlit as st
 from plotly import express as px
 
-# Configura a página em full screen e com título Customizado
+# Configura a página
 st.set_page_config(layout='wide', page_title='Análise de Vendas', page_icon='📈')
 
-# Estilo Customizado (CSS) para a UI
+
 st.markdown("""
 <style>
 /* CSS para o Tema Original (Dark) */
@@ -41,11 +41,11 @@ div[data-testid="metric-container"] {
 </style>
 """, unsafe_allow_html=True)
 
-# Título Customizado
+# Título 
 st.markdown('<p class="title-header">Dashboard de Análise de Vendas</p>', unsafe_allow_html=True)
 st.markdown('<p class="subtitle">Análise consolidada de vendas, faturamento e lucros operacionais.</p>', unsafe_allow_html=True)
 
-# SIDEBAR: Entradas de Dados e Configurações
+# SIDEBAR
 with st.sidebar:
     st.header("Configurações")
     
@@ -67,7 +67,7 @@ if uploaded_file is None:
     st.info('👉 Por favor, faça o upload de um arquivo de Vendas na barra lateral para continuar.')
     st.stop()
 
-# Processamento de Dados (suporta ms CSV e suporte a Excel extra adicionado se usuário passar .xlsx)
+# Processamento de Dados
 try:
     if uploaded_file.name.endswith('.csv'):
         df = pd.read_csv(uploaded_file)
@@ -77,7 +77,6 @@ except Exception as e:
     st.error(f"Erro ao ler o arquivo: {e}")
     st.stop()
 
-# Garantir que temos as colunas necessárias
 if 'Dia' not in df.columns or 'Faturamento' not in df.columns or 'Lucro' not in df.columns:
     st.error("O arquivo não possui as colunas obrigatórias: 'Dia', 'Faturamento' e 'Lucro'.")
     st.stop()
@@ -138,7 +137,7 @@ fig1 = px.bar(
     x='Marca', 
     y='Faturamento', 
     template='plotly_dark',
-    color_discrete_sequence=['#53B0FF'] # Azul claro mantido
+    color_discrete_sequence=['#53B0FF']
 )
 fig1.update_layout(
     plot_bgcolor='rgba(0,0,0,0)', 
@@ -148,7 +147,7 @@ fig1.update_layout(
     yaxis_title=None
 )
 
-# Gráfico de Lucro por Tipo (Simulando o "Sales Ranking")
+# Gráfico de Lucro por Tipo
 tipo_lucro = df_filtered.groupby('Tipo', as_index=False)['Lucro'].sum().sort_values(by='Lucro', ascending=True)
 fig2 = px.bar(
     tipo_lucro, 
@@ -173,9 +172,8 @@ with col_chart2:
     st.markdown("**Sales Ranking (by Type)**")
     st.plotly_chart(fig2, use_container_width=True)
 
-# Tabela na aba caso prefira ou dados brutos embaixo
 st.markdown("<br>", unsafe_allow_html=True)
-st.markdown('<p class="title-header" style="font-size: 1.5rem;">Raw Data</p>', unsafe_allow_html=True)
+st.markdown('<p class="title-header" style="font-size: 1.5rem;">Dados Brutos</p>', unsafe_allow_html=True)
 st.dataframe(
     df_filtered, 
     use_container_width=True, 
